@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The House Always Wins</title>
+<meta name="description" content="A comic adventure about conditional probability. Go into a gambling house and win your gran back by working out the odds.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a30f27">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="hud" hidden>
+  <p id="chips" aria-live="polite"></p>
+  <p id="where"></p>
+  <button id="book" type="button">Notebook</button>
+</header>
+<main id="stage"></main>
+<dialog id="notes"><div id="notes-body"></div><button id="notes-close" type="button">Back to the game</button></dialog>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+<script>navigator.serviceWorker?.register('sw.js')</script>
+</body>
+</html>
