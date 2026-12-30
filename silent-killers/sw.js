@@ -1,5 +1,5 @@
 // Made by stamp.cjs. Keeps a copy of the game on the phone.
-const GAME = 'silent-killers-', CACHE = GAME + '3271f74cf8'
+const GAME = 'silent-killers-', CACHE = GAME + 'df7e28805a'
 const FILES = ["./","app.webmanifest","icon-192.png","icon-512.png","index.apple-touch-icon.png","index.audio.position.worklet.js","index.audio.worklet.js","index.html","index.icon.png","index.js","index.pck","index.png","index.wasm"]
 addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: /\.(wasm|pck)$/.test(f) ? 'no-cache' : 'reload' })))).then(() => skipWaiting())))
 // Only this game's old copies: other pages on the same site keep theirs.
