@@ -1,6 +1,6 @@
 # Games
 
-Two short probability adventures, two stealth games and a maths game for Year 5. Play them at
+Two short probability adventures, two stealth games, a maths game for Year 5 and a logic puzzle. Play them at
 https://evoart.github.io/games/
 
 - **The House Always Wins**: a comic about conditional probability, from Bayes' rule to gambler's ruin.
@@ -8,6 +8,7 @@ https://evoart.github.io/games/
 - **Silent Killers**: isometric ninja stealth, made in Godot. This folder holds only the exported game.
 - **Hide and Seek**: sneak round the house in real time while your parents look for you. Made in Godot, and only the exported game is here.
 - **MathMon**: train and evolve monsters by answering Year 5 maths, with long division done step by step. Also made in Godot, and also only the exported game.
+- **MarBooles**: a marble run where the levers work logic gates, from NOT to XOR. Plain JavaScript, copied here from its own project, which has the tests and the level finder.
 
 To keep one on your phone, open it and choose *Install app* or *Add to Home screen* in the browser's menu.
 It then works offline.
