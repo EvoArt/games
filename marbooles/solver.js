@@ -22,7 +22,7 @@
     const left = {}
     for (const c of b.tray) left[c] = (left[c] || 0) + 1
     const choices = []
-    for (const c of Object.keys(left)) (c === '>' || c === '<' ? ['>', '<'] : c[0] === 'T' ? ['T>', 'T<'] : [c]).forEach((as) => choices.push([c, as]))
+    for (const c of Object.keys(left)) (/[<>]$/.test(c) ? [c.slice(0, -1) + '>', c.slice(0, -1) + '<'] : [c]).forEach((as) => choices.push([c, as]))
     const total = b.drops.length
 
     for (const chips of chipChoices(b)) {
@@ -46,7 +46,7 @@
             return
           }
           const p = parts[i]
-          const r = E.pass(b, p, going, src, lit(src), tips.includes(i))
+          const r = E.pass(b, p, going, src, lit(src), tips.includes(i), lit)
           if (r.stop) return
           if (r.cup) {
             const n = filled.filter((q) => q === i).length

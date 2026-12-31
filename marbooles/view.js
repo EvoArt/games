@@ -10,11 +10,19 @@
     const a = IN[s.going]
     if (s.cup) return [a[0] * (1 - t), a[1] + (8 - a[1]) * t, 1 - 0.25 * t]
     if (s.stop === 'door') return [0, -50 + 52 * Math.min(1, t * 2) - Math.max(0, Math.sin((t - 0.5) * 6.28)) * 7, 1]
+    if (s.stop === 'side') return [a[0] * (1.04 + 0.12 * Math.max(0, Math.sin(t * 6.28))), 0, 1]
     if (s.stop) return s.going === 'D' ? [0, -71 - Math.max(0, Math.sin(t * 6.28)) * 9, 1] : [a[0] * 1.42, 0, 1]
     if (s.to !== undefined) return t < 0.5 ? [a[0] * (1 - 2 * t), a[1] * (1 - 2 * t), 1 - 1.5 * t] : [0, 100 * (t - 0.5), 0.25 + 1.5 * (t - 0.5)]
-    if (next && next.stop && next.stop !== 'door') t *= 0.79
+    if (next && next.stop && next.stop !== 'door' && next.stop !== 'side') t *= 0.79
     if (s.back) return [a[0] * (1 - 0.72 * Math.sin(Math.PI * t)), 0, 1]
     const b = OUT[s.out]
+    if (s.caught) {
+      // Rolls onto the button, turns with the pipe, then drops or rolls out of whichever end is now open.
+      const h = s.near ? [a[0] * 0.5, 0] : [0, 0], to = s.near ? [0, Math.abs(h[0])] : [0, 0]
+      if (t < 0.3) return [a[0] + (h[0] - a[0]) * t / 0.3, a[1] + (h[1] - a[1]) * t / 0.3, 1]
+      if (t < 0.7) { const q = (t - 0.3) / 0.4 * Math.PI / 2; return [h[0] * Math.cos(q), to[1] * Math.sin(q), 1] }
+      const q = ((t - 0.7) / 0.3) ** 1.5; return [to[0] + (b[0] - to[0]) * q, to[1] + (b[1] - to[1]) * q, 1]
+    }
     if (s.under) return [...curve(a, [a[0] * 0.8, 48], b, t), 1]
     return [...curve(a, [0, 0], b, t), 1]
   }
@@ -48,7 +56,7 @@
       for (let i = 0; i < this.b.fixed.length; i++) {
         const p = this.part(i)
         if (!p) { delete this.k[i]; continue }
-        const to = p.t === 'door' ? +E.isOpen(p, this.on) : p.t === 'flipper' || p.t === 'tipper' ? +E.leansRight(p, this.on, this.tips.has(i))
+        const to = p.t === 'door' ? +E.isOpen(p, this.on) : p.t === 'turner' ? +E.isUpright(p, this.on) : p.t === 'flipper' || p.t === 'tipper' ? +E.leansRight(p, this.on, this.tips.has(i))
           : p.t === 'lever' ? +!!(this.on & E.bit(p.c)) : p.t === 'master' ? +!!this.flipped : 0
         const key = p.code
         if (!this.k[i] || this.k[i].key !== key) this.k[i] = { key, v: to }
@@ -84,17 +92,19 @@
       if (!q.begun) {
         q.begun = true; q.did = false
         s.under = !!p && ['ramp', 'flipper', 'tipper'].includes(p.t) && s.going !== 'D' && s.out === 'D'
+        s.near = !!p && p.at === 'end'
         if (p && !s.stop && !s.cup && !['lever', 'master', 'tunnel'].includes(p.t)) q.say('note', q.note++)
         else if (p && p.t === 'tunnel') q.say('tunnel')
         q.streak = s.going === 'D' && s.out === 'D' && !s.warp ? q.streak + 1 : 0
-        q.long = s.stop ? 0.45 : s.cup ? 0.2 : s.to !== undefined ? 0.5 : s.back ? 0.42 : q.streak ? Math.max(0.09, 0.2 - q.streak * 0.028) : 0.27
+        q.long = s.stop ? 0.45 : s.caught ? 0.85 : s.cup ? 0.2 : s.to !== undefined ? 0.5 : s.back ? 0.42 : q.streak ? Math.max(0.09, 0.2 - q.streak * 0.028) : 0.27
       }
       q.t += dt / q.long
-      if (q.t >= 0.5 && !q.did) {
+      if (q.t >= (s.caught ? 0.3 : s.far ? 0.92 : 0.5) && !q.did) {
         q.did = true
         if (s.after !== undefined) {
           if (p && p.t === 'master') { this.flipped = !this.flipped; this.burst(s.i, E.COLOURS.map((c) => D.GLASS[c].on), 20); q.say('master') }
           else if (p && p.t === 'lever') { q.say(s.dud ? 'dud' : 'lever', s.after & E.bit(p.c)); if (!s.dud) this.burst(s.i, [D.GLASS[p.c].on, '#fff'], 9) }
+          else if (p && p.btn) { q.say('lever', s.after & E.bit(p.btn)); if (s.caught) q.say('turn'); this.burst(s.i, [D.GLASS[p.btn].on, '#fff'], 7) }
           this.on = s.after
         }
       }
@@ -164,7 +174,7 @@
     one(i, p, ghost) {
       const c = this.c, on = (col) => (col ? this.glow[E.COLOURS.indexOf(col)] : 0)
       c.save(); c.translate((i % this.b.w + 0.5) * 100, (Math.floor(i / this.b.w) + 0.5) * 100)
-      D.part(c, p, { k: ghost ? +(p.t === 'tipper' && p.right) : this.k[i] ? this.k[i].v : 0, on: on(p.c), need: on(p.needs), count: this.counts[i] || 0, time: calm.matches ? 0 : this.time })
+      D.part(c, p, { k: ghost ? (p.t === 'turner' ? +E.isUpright(p, this.on) : +(p.t === 'tipper' && p.right)) : this.k[i] ? this.k[i].v : 0, on: on(p.c), need: on(p.needs), btn: on(p.btn), count: this.counts[i] || 0, time: calm.matches ? 0 : this.time })
       c.restore()
     }
     funnels() {

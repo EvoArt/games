@@ -21,6 +21,8 @@
       case 'pipe': return 'A pipe. It carries a marble sideways without letting it fall.'
       case 'cross': return 'A crossing. Marbles go straight through it, sideways or down.'
       case 'lever': return p.needs ? `A locked lever. It switches ${n}, but only while ${name(p.needs)} is on.` : `A lever. Each marble that passes switches ${n}: on, then off, then on.`
+      case 'button': return `A pipe with a ${name(p.btn)} button inside. Each marble that rolls through switches ${name(p.btn)}.`
+      case 'turner': return `A turning pipe: ${p.inv ? 'upright' : 'flat'} while ${n} is off, ${p.inv ? 'flat' : 'upright'} while ${n} is on.` + (!p.btn ? '' : p.at === 'middle' ? ` Its middle button switches ${name(p.btn)}. If the pipe turns, the marble turns with it.` : ` Its end button switches ${name(p.btn)}. If the pipe turns, a marble going in past the button is caught. One coming out past it gets away.`)
       case 'master': return 'The master lever. It switches every colour at once, except a colour that comes out of a gate.'
       case 'door': return `A trapdoor. It is ${p.inv ? 'shut' : 'open'} while ${n} is on. While it is shut, marbles can roll across it.`
       case 'flipper': return `A flipper. It leans ${p.inv ? 'left' : 'right'} while ${n} is on, and ${p.inv ? 'right' : 'left'} while ${n} is off.`
@@ -29,8 +31,8 @@
       case 'cup': return p.n > 1 ? `A cup. It needs ${p.n} marbles.` : 'A cup. It needs one marble.'
     }
   }
-  const turns = (code) => (code === '>' ? '<' : code === '<' ? '>' : code[0] === 'T' ? (code === 'T>' ? 'T<' : 'T>') : null)
-  const kind = (code) => (code === '<' ? '>' : code === 'T<' ? 'T>' : code) // both ways round are the same part in the tray
+  const turns = (code) => (/[<>]$/.test(code) ? code.slice(0, -1) + (code.endsWith('>') ? '<' : '>') : null)
+  const kind = (code) => code.replace(/<$/, '>') // both ways round are the same part in the tray
 
   function left() {
     const n = {}
@@ -42,6 +44,7 @@
 
   // ---- Words under the board.
   function say(html, bad) { $('say').innerHTML = html; $('say').className = bad ? 'bad' : '' }
+  const intro = () => line(b.level.say || 'Get every marble into a cup.')
   const line = (s, bad) => say(`<p>${s}</p>`, bad)
 
   // ---- Little pictures.
@@ -49,7 +52,7 @@
     const r = 2; canvas.width = canvas.height = 100 * r * 0.8
     const c = canvas.getContext('2d'); c.scale(r * 0.8 * scale, r * 0.8 * scale); c.translate(50 / scale, 50 / scale); draw(c)
   }
-  const iconState = (p) => ({ k: p.t === 'lever' || p.t === 'master' ? 0.15 : p.t === 'tipper' ? 1 : p.t === 'flipper' ? +E.leansRight(p, view.on, false) : p.t === 'door' ? +E.isOpen(p, view.on) : 0, on: 0.75, need: 0.75 })
+  const iconState = (p) => ({ k: p.t === 'lever' || p.t === 'master' ? 0.15 : p.t === 'tipper' ? 1 : p.t === 'flipper' ? +E.leansRight(p, view.on, false) : p.t === 'door' ? +E.isOpen(p, view.on) : p.t === 'turner' ? +E.isUpright(p, view.on) : 0, on: 0.75, need: 0.75, btn: 0.75 })
   function lampPicture(canvas, c, on) { picture(canvas, (q) => D.badge(q, c, 0, 0, 30, on ? 1 : 0)) }
 
   const SHAPES = {
@@ -91,7 +94,7 @@
       if (tap) {
         el.className = 'lamp'; el.dataset.wire = 'lamp' + c; if (tap === 'word') el.append(on ? 'on' : 'off'); el.setAttribute('aria-label', `${name(c)} is ${on ? 'on' : 'off'}. Try switching it.`)
         el.disabled = state !== 'build'; el.style.opacity = 1
-        el.onclick = () => { view.peek ^= E.bit(c); window.Sound.start(); window.Sound.lever(!on); if (showing === null) line(view.peek ? 'Just trying it out. When you drop the marble, every light goes back to how it was.' : b.level.say || '') }
+        el.onclick = () => { view.peek ^= E.bit(c); window.Sound.start(); window.Sound.lever(!on); if (showing === null) { if (view.peek) line('Just trying it out. When you drop the marble, every light goes back to how it was.'); else intro() } }
       } else el.title = name(c)
       return el
     }
@@ -147,7 +150,7 @@
     if (!free(i)) { if (i >= 0) line('That square is taken. Parts go in empty squares.'); return false }
     if (from < 0 && !left()[kind(code)] && kind(placed[i] || '') !== kind(code)) return false
     change(() => { const was = placed[i]; if (from >= 0) { delete placed[from]; if (was && from !== i) placed[from] = was } placed[i] = code })
-    window.Sound.place(); line(b.level.say || ''); return true
+    window.Sound.place(); intro(); return true
   }
   function turn(i) { const t = turns(placed[i]); if (t) { change(() => { placed[i] = t }); window.Sound.lift() } return t }
 
@@ -215,6 +218,7 @@
     const text = {
       wall: 'stopped against a block.', pipe: 'landed on top of a pipe. A pipe only takes marbles from the side.',
       door: p && p.t === 'door' ? `stopped on a shut trapdoor, because ${name(p.c)} was ${p.inv ? 'on' : 'off'}.` : '',
+      side: 'ran into the side of a pipe that was standing upright.',
       loop: 'is going round and round for ever.', full: 'reached a cup that was already full.',
       out: run.going === 'D' ? 'missed the cup and fell out of the bottom.' : `rolled off the ${x === 0 ? 'left' : 'right'} side.`,
     }[run.why]
@@ -264,7 +268,7 @@
     }
     $('home').hidden = true; $('play').hidden = false; $('play').classList.toggle('wired', b.gates.length > 0)
     $('name').textContent = `${n + 1}. ${ALL[n].name}`
-    view.cursor = -1; view.set(b, placed, chips); rebuild(); view.trail = null; fresh(); wires(); line(b.level.say || 'Get every marble into a cup.'); requestAnimationFrame(() => view.fit())
+    view.cursor = -1; view.set(b, placed, chips); rebuild(); view.trail = null; fresh(); wires(); intro(); requestAnimationFrame(() => view.fit())
   }
   function home() {
     if ($('won').open) $('won').close()

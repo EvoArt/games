@@ -1,5 +1,5 @@
 // Made by stamp.cjs. Keeps a copy of the game on the phone.
-const GAME = 'marbooles-', CACHE = GAME + '5bda2a7525'
+const GAME = 'marbooles-', CACHE = GAME + '8344831117'
 const FILES = ["./","app.webmanifest","draw.js","engine.js","game.js","icon-192.png","icon-512.png","index.html","levels.js","nunito.woff2","slab.woff2","solver.js","sound.js","style.css","view.js"]
 addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())))
 // Only this game's old copies: other pages on the same site keep theirs.

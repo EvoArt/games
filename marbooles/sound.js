@@ -34,6 +34,7 @@
     lever: (up) => { knock({ loud: 0.7, freq: 700, long: 0.07 }); knock({ at: 0.06, loud: 0.5, freq: 1300 }); bar(up ? 12 : 7, { at: 0.03, type: 'triangle' }) },
     master: () => { [0, 7, 12, 19].forEach((n, i) => bar(n, { at: i * 0.045, type: 'triangle' })); knock({ loud: 0.8, freq: 500, long: 0.09 }) },
     dud: () => { knock({ loud: 0.6, freq: 300, long: 0.08 }); tone(150, { long: 0.18, loud: 0.2, type: 'triangle', to: 110 }) },
+    turn: () => { tone(180, { at: 0.04, long: 0.3, loud: 0.16, type: 'triangle', to: 420 }); knock({ at: 0.3, loud: 0.5, freq: 600, long: 0.06 }) },
     tunnel: () => { tone(240, { long: 0.3, loud: 0.2, to: 900 }); tone(900, { at: 0.18, long: 0.3, loud: 0.12, to: 300 }) },
     cup: () => [12, 16, 19, 24].forEach((n, i) => bar(n, { at: i * 0.08 })),
     win: () => [0, 7, 12, 16, 19, 24, 28].forEach((n, i) => bar(n, { at: 0.12 + i * 0.09, loud: 0.22 })),

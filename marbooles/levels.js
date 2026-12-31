@@ -200,6 +200,93 @@ const LEVELS = [
       Lr .  .  .  Fr .
       U  .  .  U  .  U` },
   ] },
+  { name: "Turning pipes", about: "Some pipes have a button inside, and some of them turn.", levels: [
+    { name: "Push the button", drops: [1], tray: "Br >",
+      say: "A pipe with a button inside works like a lever. The marble presses the button on its way through.", map: `
+      .  .  .  .  .
+      .  .  .  .  .
+      .  Br .  .  .
+      .  .  .  .  #
+      #  .  Fr .  .
+      .  .  .  #  .
+      .  #  .  .  U` },
+    { name: "Up or down", drops: [1], tray: "> > =",
+      say: "This pipe has no button. It stands upright while its colour is one way, and lies flat while it is the other.", map: `
+      .  .  .  .  .
+      .  .  #  .  .
+      .  .  Lr .  .
+      .  #  .  #  .
+      #  .  .  sr .
+      .  .  .  .  .
+      .  .  .  .  U` },
+    { name: "Caught in the middle", drops: [1], tray: "> =",
+      say: "The button in the middle turns the pipe while the marble is still inside.", map: `
+      .     .     .     .     .
+      .     .     .     .     .
+      .     .     Sr*r> .     .
+      .     #     .     .     .
+      .     #     .     .     .
+      .     #     U     #     .` },
+    { name: "Swing out", drops: [1], tray: "Sr*r> >",
+      say: "An upright pipe swings the marble out sideways. Tap your pipe to choose which end swings down.", map: `
+      .     .     .     .     .
+      .     Dr    .     .     .
+      .     #     .     #     .
+      .     .     .     .     .
+      .     .     .     .     .
+      .     .     sr*r> .     .
+      .     #     .     .     U` },
+    { name: "Tip and roll", drops: [4], tray: "> > =", map: `
+      .     .     .     .     .
+      .     .     .     .     .
+      .     .     Dr    .     .
+      .     .     .     #     .
+      .     sr*r> .     .     .
+      #     .     .     .     .
+      U     .     .     .     .` },
+    { name: "Which end?", drops: [5], tray: "> >",
+      say: "A button at one end. Go in past it and you are caught as the pipe turns. Come out past it and you get away first.", map: `
+      .     .     .     .     .
+      .     .     Sr-r< .     .
+      .     .     .     #     .
+      .     .     .     .     .
+      .     Sr*r> .     #     .
+      .     .     U     #     #` },
+    { name: "Early or late", drops: [1], tray: "Sr-r> >", map: `
+      .     .     .     .     .
+      .     #     .     .     .
+      .     .     Sr*r> Sr-r< .
+      .     .     .     .     .
+      .     #     .     .     .
+      #     .     .     .     .
+      .     .     .     U     .` },
+    { name: "Turned for the next one", drops: [1, 1, 1], tray: "> > =",
+      say: "The pipe stays the way the last marble left it.", map: `
+      .     .     .     .     .
+      .     .     .     .     .
+      .     .     .     .     .
+      .     .     .     .     .
+      .     Dr    .     Sr-r< .
+      .     .     #     .     .
+      .     U2    U     .     .` },
+    { name: "You turn mine", drops: [2, 2], tray: "> >",
+      say: "A button can turn a pipe of a different colour.", map: `
+      .     .     .     .     .     .
+      .     .     Dr    Lb    .     .
+      .     .     .     .     .     .
+      .     .     Sb*r< #     .     .
+      .     #     .     .     .     #
+      .     .     .     .     .     .
+      .     .     U2    .     .     .` },
+    { name: "Three in a row", drops: [1, 1, 1], tray: "> > =", map: `
+      .     .     .     .     .
+      .     .     Fr    .     .
+      .     .     .     .     .
+      .     .     .     .     .
+      Sr*r< .     #     .     .
+      .     .     #     .     .
+      U     .     .     U2    .` },
+  ] },
   { name: "The master lever", about: "One lever that switches every colour at once.", levels: [
     { name: "All change", drops: [3], tray: "> >", on: "b",
       say: "The lever with four colours on its knob switches every colour at once. What was on goes off, and what was off comes on.", map: `
@@ -446,6 +533,67 @@ const LEVELS = [
       M  .  Fv .  .
       U  #  .  U  .` },
   ] },
+  { name: "Will it turn?", about: "The button always works. The pipe only turns if the gates agree.", levels: [
+    { name: "Not this time", drops: [1, 1], tray: "> > =", gates: ["rb->v:and"],
+      say: "The button switches red, but the pipe runs on violet. It only turns if the gate changes its mind.", map: `
+      .     .     .     .     .
+      .     .     .     .     .
+      Lb    .     .     .     .
+      .     .     .     .     .
+      .     .     Sv*r> Br    .
+      .     #     .     U     U` },
+    { name: "Turned away", drops: [2, 2], tray: "> > >", on: "r", gates: ["rb->v:and"], map: `
+      .     .     .     .     .     .
+      .     .     .     .     .     .
+      .     sv*r> .     .     .     .
+      #     .     .     .     .     .
+      .     Lb    .     .     .     .
+      .     U     .     .     .     U` },
+    { name: "First yes, then no", drops: [3, 3], tray: "> > >", gates: ["rb->v:nand"], map: `
+      .     .     .     .     .
+      .     Lb    #     .     .
+      .     .     .     #     .
+      #     .     .     .     .
+      .     .     sv*r> .     #
+      .     .     U     .     U` },
+    { name: "Holding still", drops: [4, 4], tray: "> >", on: "rb", gates: ["rb->v:nor"], map: `
+      .     .     .     .     .
+      .     .     .     .     .
+      .     .     #     .     .
+      .     .     #     Lb    .
+      #     .     .     sv*r> .
+      .     .     .     .     .
+      .     U     .     .     U` },
+    { name: "Always turning", drops: [1, 1], tray: "> > =", on: "r", gates: ["rb->v:xor"],
+      say: "With XOR, one switch always makes a difference. So this pipe turns every time.", map: `
+      .     .     .     .     .     .
+      #     Sv*r> .     .     .     .
+      .     .     .     .     .     .
+      .     .     .     .     .     .
+      .     .     .     Lb    .     .
+      .     .     .     .     U2    .` },
+    { name: "Slip past", drops: [3, 3], tray: "> > =", on: "b", gates: ["rb->v:and"], map: `
+      .     .     .     .     .     .
+      .     sv*r> .     .     .     #
+      .     .     .     .     .     .
+      #     .     .     .     .     .
+      .     .     .     Lb    .     .
+      .     U     U     .     .     .` },
+    { name: "Three visits", drops: [2, 2, 2], tray: "> > >", on: "b", gates: ["rb->v:nand"], map: `
+      .     .     .     .     .
+      .     .     .     .     .
+      .     .     sv*r> .     #
+      .     Lb    .     .     .
+      .     .     .     .     #
+      .     U     .     .     U2` },
+    { name: "Nand carousel", drops: [2, 2, 2], tray: "> > =", gates: ["rb->v:nand"], map: `
+      .     .     .     .     .     .
+      .     .     #     Lb    .     .
+      .     .     .     .     .     .
+      .     .     .     .     .     #
+      .     .     Sv*r> .     .     .
+      #     .     U     U2    .     .` },
+  ] },
   { name: "Pick the gate", about: "Now you choose which gate goes in.", levels: [
     { name: "An empty socket", drops: [5, 5], tray: "> >", gates: ["rb->v:?"], chips: "and nor",
       say: "Tap the empty socket to fit a gate. Tap again for the next one.", map: `
@@ -564,7 +712,103 @@ const LEVELS = [
       .  .  #  .  .  .
       U  .  .  .  .  #` },
   ] },
+  { name: "Teamwork", about: "The first marble has to get home and leave a way through for the next.", levels: [
+    { name: "Hold the door", drops: [5, 1], tray: "> > =",
+      say: "On its own, the second marble would never make it. The first one has to open the way.", map: `
+      .  .  .  .  .
+      Fr .  .  .  .
+      .  .  .  .  Lr
+      .  Dr .  #  .
+      #  .  .  dr .
+      .  .  #  #  .
+      U2 .  .  .  #` },
+    { name: "Leave it open", drops: [3, 1], tray: "Lb > >", map: `
+      .  .  .  .  .  .
+      .  .  .  .  Lr .
+      .  .  .  .  Db .
+      .  .  .  .  .  .
+      .  .  #  .  .  .
+      Fr M  .  .  .  .
+      #  .  .  .  .  .
+      .  U  .  .  U  .` },
+    { name: "Swap everything", drops: [1, 6], tray: "> > > =", map: `
+      .  .  .  .  .  .
+      .  .  #  #  .  Lr
+      M  .  .  .  .  .
+      .  .  .  .  .  Fr
+      .  .  .  Db #  .
+      .  #  .  .  #  .
+      .  U2 .  .  .  .` },
+    { name: "Turn it for me", drops: [4, 2], tray: "> > =", map: `
+      .     .     .     .     .
+      .     .     .     .     .
+      .     Lr    .     Sr-b> .
+      .     .     .     .     #
+      #     .     .     .     .
+      .     .     .     .     #
+      .     Db    .     .     #
+      #     U2    .     .     .` },
+    { name: "Pipe down", drops: [5, 4], tray: "Sr*r> > >", map: `
+      .     .     .     .     .
+      .     .     .     Dr    .
+      #     .     Lr    .     .
+      .     Sr-r> .     .     .
+      .     .     .     .     .
+      .     #     #     .     .
+      U     .     .     U     .` },
+    { name: "Passing place", drops: [1, 5], tray: "Sr*r> > >", map: `
+      .     .     .     .     .     .
+      .     .     .     .     .     .
+      .     .     .     .     Sb-r< .
+      .     .     #     .     .     #
+      .     .     .     .     .     .
+      .     .     .     Sr*b> .     .
+      Lb    .     .     .     .     .
+      U2    .     #     .     .     #` },
+    { name: "Way through", drops: [1, 2], tray: "Sr-r> > >", map: `
+      .     .     .     .     .
+      Lb    .     .     .     .
+      Db    .     .     #     .
+      .     .     .     .     .
+      sr    .     .     .     .
+      .     Sr-r> .     .     .
+      .     .     #     #     .
+      .     .     .     U2    .` },
+    { name: "Gatekeepers", drops: [1, 5], tray: "> > =", gates: ["rb->v:nand"], map: `
+      .     .     .     .     .     .
+      .     .     #     #     .     #
+      Sv*b< .     .     .     Lr    .
+      .     .     .     .     .     .
+      .     .     .     #     .     .
+      .     Dv    .     .     .     .
+      U2    .     .     .     .     .` },
+    { name: "Neither nor", drops: [1, 6], tray: "> > > =", gates: ["rb->v:nor"], map: `
+      .     .     .     .     .     .
+      .     .     .     .     #     .
+      .     .     .     .     .     .
+      .     .     .     .     .     .
+      Lb    .     #     .     .     #
+      .     #     Fv    Sv-r< .     .
+      .     .     U2    .     .     #` },
+    { name: "Relay", drops: [6, 2, 5], tray: "> > =", on: "b",
+      say: "Three marbles, and each one needs the ones before it.", map: `
+      .    .    .    .    .    .
+      .    Lb   .    .    .    .
+      .    .    .    .    Dr   .
+      .    Fr   .    .    .    .
+      #    .    #    Lr&b .    .
+      .    .    .    .    .    .
+      .    .    U2   .    U    .` },
+    { name: "The grand run", drops: [5, 4, 1], tray: "> > =", on: "b", map: `
+      .     .     .     .     .     .
+      Fr    .     #     Sr*r> .     #
+      .     .     .     .     .     .
+      .     #     Lr    .     .     .
+      .     .     .     .     .     .
+      .     .     .     .     .     .
+      U     .     U2    .     .     .` },
+  ] },
 ]
-const DEMO = 'Crossroads' // the one that plays itself on the front page
+const DEMO = 'Three in a row' // the one that plays itself on the front page
 if (typeof module !== 'undefined') module.exports = LEVELS
 else { window.LEVELS = LEVELS; window.DEMO = DEMO }

@@ -64,6 +64,19 @@
       c.fillStyle = 'rgba(190,235,225,.16)'; c.fillRect(-48, -25, 96, 50); c.fillRect(-25, -48, 50, 96)
       for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) line(c, (q) => { q.moveTo(46 * x, 28 * y); q.quadraticCurveTo(28 * x, 28 * y, 28 * x, 46 * y) }, 8, BRASS)
     },
+    button(c, p, s) { DRAW.pipe(c); plunger(c, p.btn, 0, s.btn) },
+    turner(c, p, s) {
+      const g = GLASS[p.c], way = p.right ? 1 : -1, tint = mix(g.off, g.on, 0.35 + 0.65 * s.on)
+      c.save(); c.rotate(s.k * way * Math.PI / 2)
+      c.fillStyle = 'rgba(190,235,225,.16)'; c.fillRect(-46, -25, 92, 50)
+      for (const y of [-27, 27]) line(c, (q) => { q.moveTo(-41, y); q.lineTo(41, y) }, 9, tint)
+      c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(-32, -17, 64, 5)
+      for (const x of [-40, 40]) { c.beginPath(); c.roundRect(x - 6, -35, 12, 70, 4); c.fillStyle = BRASS; c.fill(); c.lineWidth = 3.5; c.strokeStyle = INK; c.stroke() }
+      if (p.btn) plunger(c, p.btn, p.at === 'end' ? 24 * way : 0, s.btn)
+      // The pivot it turns on, with its colour.
+      c.translate(0, 28); c.rotate(-s.k * way * Math.PI / 2); badge(c, p.c, 0, 0, 7.5, s.on)
+      c.restore()
+    },
     door(c, p, s) {
       const g = GLASS[p.c], a = s.k * 1.45, tint = mix(g.off, g.on, 0.35 + 0.65 * s.on)
       for (const x of [-1, 1]) {
@@ -129,6 +142,13 @@
       }
     },
   }
+  // A coloured button on top of a pipe, with its foot inside where the marble will press it.
+  function plunger(c, col, x, on) {
+    c.save(); c.translate(x, 0)
+    c.beginPath(); c.roundRect(-4, -24, 8, 17, 3); c.fillStyle = CREAM; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke()
+    c.beginPath(); c.roundRect(-13, -36, 26, 12, 3); c.fillStyle = BRASS; c.fill(); c.lineWidth = 4; c.stroke()
+    badge(c, col, 0, -36, 11, on); c.restore()
+  }
   function stick(c, k, knob) {
     c.beginPath(); c.roundRect(-9, 10, 50, 28, 9); c.fillStyle = BRASS; c.fill(); c.lineWidth = 5; c.strokeStyle = INK; c.stroke()
     c.beginPath(); c.arc(16, 12, 13, Math.PI, 0); c.fillStyle = DARK; c.fill(); c.stroke()
@@ -152,6 +172,6 @@
   }
 
   // s: k (0 to 1, how far a door has opened or a lever or flipper has swung), on, need (lights, 0 to 1), count, time
-  function part(c, p, s) { c.save(); DRAW[p.t](c, p, { k: 0, on: 0, need: 0, count: 0, time: 0, ...s }); c.restore() }
+  function part(c, p, s) { c.save(); DRAW[p.t](c, p, { k: 0, on: 0, need: 0, btn: 0, count: 0, time: 0, ...s }); c.restore() }
   window.Draw = { part, marble, badge, GLASS, INK, BOARD, BRASS, SHINE, CREAM, DARK, TINTS, mix }
 })()
