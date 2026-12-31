@@ -1,22 +1,23 @@
 # Games
 
-Two short probability adventures, a turn-based stealth game and a maths game for Year 5. Play them at
+Two short probability adventures, two stealth games and a maths game for Year 5. Play them at
 https://evoart.github.io/games/
 
 - **The House Always Wins**: a comic about conditional probability, from Bayes' rule to gambler's ruin.
 - **The Miscount**: an overhead adventure about counting, with levers, lamps, a hedge maze and a boss.
 - **Silent Killers**: isometric ninja stealth, made in Godot. This folder holds only the exported game.
+- **Hide and Seek**: sneak round the house in real time while your parents look for you. Made in Godot, and only the exported game is here.
 - **MathMon**: train and evolve monsters by answering Year 5 maths, with long division done step by step. Also made in Godot, and also only the exported game.
 
 To keep one on your phone, open it and choose *Install app* or *Add to Home screen* in the browser's menu.
 It then works offline.
 
-There is nothing to build, except that Silent Killers and MathMon are exported from their own Godot projects. After changing a game, run `node stamp.cjs` so that phones fetch the new version.
+There is nothing to build, except that Silent Killers, Hide and Seek and MathMon are exported from their own Godot projects. After changing a game, run `node stamp.cjs` so that phones fetch the new version.
 `node --test` in either folder checks the sums. `node play.cjs` plays the whole game and needs `playwright-core`.
 
 ## Credits
 
 Sprites in The Miscount are Tiny Dungeon and Tiny Town by [Kenney](https://kenney.nl), CC0.
 So are the ground, houses and people in MathMon.
-Silent Killers and MathMon are made with [Godot](https://godotengine.org/license), under the MIT licence.
+Silent Killers, Hide and Seek and MathMon are made with [Godot](https://godotengine.org/license), under the MIT licence.
 Fonts are Alfa Slab One, Nunito, Jersey 10 and Gelasio, all under the SIL Open Font License 1.1.
