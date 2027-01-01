@@ -16,6 +16,8 @@ Open index.html in a browser. There is nothing to build.
     node --test              checks the sums
     node play.cjs 2 pictures plays two games, the second one badly, and saves pictures
 
+With TAP=1 set, the robot plays by tapping the picture instead of pressing keys.
+
 A new chapter is a new set of rooms in the same form as rooms.js.
 
 Sprites are Tiny Dungeon and Tiny Town by Kenney (kenney.nl), CC0.

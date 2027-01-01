@@ -9,7 +9,7 @@ button:focus-visible{outline:3px solid #fee761;outline-offset:2px}
 
 #shell{height:100%;display:grid;justify-items:center;align-content:start;touch-action:none;background:linear-gradient(#c5629a,#9c3f77)}
 #view{container-type:inline-size;position:relative;background:#181425;overflow:hidden}
-#screen{display:block;width:100%;aspect-ratio:240/224;image-rendering:pixelated}
+#screen{display:block;cursor:pointer;width:100%;aspect-ratio:240/224;image-rendering:pixelated}
 #talk{position:absolute;inset:auto 2.5% 2.5%;min-height:24%;background:#181425;border:3px solid #ead4aa;border-radius:8px;padding:9px 13px 11px;font-size:clamp(20px,6cqw,36px);line-height:1.08;cursor:pointer}
 #talk::after{content:"";position:absolute;right:11px;bottom:9px;border:6px solid transparent;border-top:8px solid #fee761;border-bottom:0}
 #who{display:block;color:#fee761;font-weight:700;font-size:.86em}

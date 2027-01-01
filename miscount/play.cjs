@@ -1,12 +1,13 @@
 // Plays the game from start to finish with key presses: node play.cjs [games] [folder for pictures]
 // Even-numbered games also give wrong answers, fall over in the keep and reload halfway.
+// TAP=1 plays by tapping the picture and never touches a key.
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright-core')
 const http = require('http'), fs = require('fs'), path = require('path')
 const games = +(process.argv[2] || 1), out = process.argv[3]
 if (out) fs.mkdirSync(out, { recursive: true })
 
 // Runs inside the page. It only reads the game's state and sends key events.
-function robot() {
+function robot(TAP) {
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), frame = () => new Promise(requestAnimationFrame)
   const send = (type, key) => document.body.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true, cancelable: true }))
   const KEY = { '1,0': 'ArrowRight', '-1,0': 'ArrowLeft', '0,1': 'ArrowDown', '0,-1': 'ArrowUp' }
@@ -100,6 +101,46 @@ function robot() {
   bot.readSigns = async () => { for (const e of G.R.ents.filter((o) => o.talk)) await bot.talkTo(e) }
   bot.settle = settle
 
+  if (TAP) {
+    const cv = document.getElementById('screen')
+    bot.tap = async (x, y) => {
+      await settle()
+      const b = cv.getBoundingClientRect()
+      cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: b.left + (x / G.VW) * b.width, clientY: b.top + ((y + 16) / (G.H * G.T + 16)) * b.height, isPrimary: true, button: 0, bubbles: true, cancelable: true }))
+      await wait(30)
+    }
+    const walked = async (what) => { await until(what, () => !G.walking, 9000); await wait(20) }
+    bot.fight = async () => {
+      const t = performance.now()
+      while (G.foes()) {
+        if (performance.now() - t > 60000) throw Error('fight never ended in ' + G.R.id)
+        await settle()
+        const e = G.R.ents.filter((o) => o.foe).sort((a, b) => Math.hypot(a.x - G.p.x, a.y - G.p.y) - Math.hypot(b.x - G.p.x, b.y - G.p.y))[0]
+        if (!e) break
+        await bot.tap(e.x, e.y)
+        for (let i = 0; i < 40 && G.R.ents.includes(e) && G.p.hp > 0; i++) await wait(50)
+      }
+      await settle()
+    }
+    bot.go = async (x, y, { reach = 4, brave = false } = {}) => {
+      for (let i = 0; i < 8; i++) {
+        if (!brave && G.foes()) await bot.fight()
+        await bot.tap(x, y + 2); await walked('a walk')
+        await settle()
+        if (Math.hypot(G.p.x - x, G.p.y - y) <= reach + 3) return
+      }
+      throw Error(`tapping did not get to ${Math.round(x)},${Math.round(y)} in ${G.R.id} from ${Math.round(G.p.x)},${Math.round(G.p.y)}`)
+    }
+    bot.hit = async (e) => { if (G.foes()) await bot.fight(); await bot.tap(e.x, e.y); await walked('something to hit'); await wait(290) }
+    bot.talkTo = async (e) => { if (G.foes()) await bot.fight(); const n = bot.said.length; await bot.tap(e.x, e.y); await walked('somebody to talk to'); await wait(350); if (bot.said.length === n && !G.speaking) throw Error(`nobody answered at ${e.x},${e.y} in ${G.R.id}`); await settle() }
+    bot.leave = async (d) => {
+      const id = G.R.id, [x, y] = { n: [120, 24], s: [120, 200], w: [8, 104], e: [232, 104] }[d]
+      if (G.foes()) await bot.fight()
+      await bot.tap(x, y); await until('the ' + d + ' door', () => G.R.id !== id, 9000); await settle()
+    }
+    bot.bet = async (x, y) => { const here = G.R.def.square(G.R, G.p.x, G.p.y + 2), to = G.R.def.square(G.R, x, y); if (here?.key !== to.key) await bot.go(x, y, { reach: 1 }); await bot.tap(x, y) }
+  }
+
   bot.play = {
     async village() { await settle(); await bot.readSigns(); await bot.leave('n') },
     async levers(bad) {
@@ -122,10 +163,11 @@ function robot() {
         const b = G.R.board, t = +Object.keys(b).find((k) => P.worth(b, +k) > 1)
         const stake = G.S.coins > 90 ? 3 : 1
         if (G.S.coins >= stake) await bot.set(G.R.stake, stake)
-        await bot.go(20 + ((t - 2) % 6) * 25 + 12, 36 + Math.floor((t - 2) / 6) * 23 + 10)
-        await press(' '); await wait(250); await until('the bet', () => !G.R.spin); await wait(350); await settle()
+        const tx = 20 + ((t - 2) % 6) * 25 + 12, ty = 36 + Math.floor((t - 2) / 6) * 23 + 10
+        if (TAP) await bot.bet(tx, ty); else { await bot.go(tx, ty); await press(' ') }
+        await wait(250); await until('the bet', () => !G.R.spin); await wait(350); await settle()
       }
-      for (let i = 0; i < 6; i++) { const [r, g] = G.R.jar, d = P.differ(r, g) > 0.5; await bot.go(d ? 92 : 40, 171); await press(' '); await wait(1000); await settle() }
+      for (let i = 0; i < 6; i++) { const [r, g] = G.R.jar, d = P.differ(r, g) > 0.5; if (TAP) await bot.bet(d ? 92 : 40, 171); else { await bot.go(d ? 92 : 40, 171); await press(' ') } await wait(1000); await settle() }
       bot.log.push(`games: ${G.S.bets.n} bets, won ${G.S.bets.won}, coins ${G.S.coins}`)
       for (const e of G.R.ents.filter((o) => o.talk && o.y > 150)) await bot.talkTo(e)
       bot.log.push(`bought: potion ${G.S.potion}, bag ${G.S.bag}, shield ${!!G.S.shield}`)
@@ -141,7 +183,7 @@ function robot() {
         for (const c of w) {
           c === 'L' ? i++ : j++
           // The last stretch ends by itself: the game puts you back at the start.
-          if (i === 2 && j === 2) { hold(c === 'L' ? 'ArrowLeft' : 'ArrowUp'); await until('the end of the walk', () => G.R.route === null, 4000); hold(); break }
+          if (i === 2 && j === 2) { if (TAP) await bot.tap(NX[i] * T + 8, NY[j] * T + 8); else hold(c === 'L' ? 'ArrowLeft' : 'ArrowUp'); await until('the end of the walk', () => G.R.route === null, 4000); hold(); break }
           await bot.go(NX[i] * T + 8, NY[j] * T + 8, { reach: 3, brave: true })
         }
         await wait(700); await settle(); await bot.fight()
@@ -203,6 +245,12 @@ function robot() {
         const spare = r.stock > 0 && !hot && cells.filter((c) => count(c[2]) === top && !r.bombs.some((b) => b[0] === c[0] && b[1] === c[1])).sort((a, b) => here(a) - here(b))[0]
         const goal = spare || cells.filter((c) => !(hot && c[2] === r.v)).sort((a, b) => count(a[2]) - count(b[2]) || here(a) - here(b))[0]
         const [x, y] = mid(...goal)
+        if (TAP) {
+          // One tap to set off, and another on your own square to put the bomb down.
+          const sq = (a, b) => G.R.def.square(G.R, a, b)?.key, want = sq(x, y)
+          if (sq(G.p.x, G.p.y + 2) !== want) { if (bot.aim !== want || !G.walking) { bot.aim = want; await bot.tap(x, y) } else await frame() } else if (spare && r.state !== 'blast') { bot.aim = null; await bot.tap(x, y); await wait(40) } else await frame()
+          continue
+        }
         if (here(goal) > 3) { const dx = x - G.p.x, dy = y - G.p.y; hold(...[Math.abs(dx) > 2 && KEY[Math.sign(dx) + ',0'], Math.abs(dy) > 2 && KEY['0,' + Math.sign(dy)]].filter(Boolean)); await frame() } else { hold(); if (spare && r.state !== 'blast') { await press(' '); await wait(40) } else await frame() }
       }
       hold()
@@ -222,7 +270,7 @@ async function one(browser, n) {
   const faults = []
   g.on('pageerror', (e) => faults.push(where + ': ' + e.stack.split('\n').slice(0, 3).join(' | ')))
   const snap = async (name) => { if (out) await g.screenshot({ path: `${out}/${n}-${String(++pic).padStart(2, '0')}-${name}.png` }) }
-  const open = async () => { await g.goto(`http://localhost:${srv.address().port}/`); await g.waitForTimeout(900); await g.click('#go'); await g.evaluate(robot); await g.evaluate(() => bot.settle()) }
+  const open = async () => { await g.goto(`http://localhost:${srv.address().port}/`); await g.waitForTimeout(900); await g.click('#go'); await g.evaluate(robot, !!process.env.TAP); await g.evaluate(() => bot.settle()) }
   const act = async (room, arg = bad) => { where = room; await g.evaluate(([room, arg]) => bot.play[room](arg), [room, arg]); await snap(room) }
   const leave = (d) => g.evaluate((d) => bot.leave(d), d)
   const t = Date.now(), log = [], said = []

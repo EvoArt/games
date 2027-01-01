@@ -31,6 +31,7 @@
     const room = s?.room ?? 'village'
     await G.enter(room, room === 'village' ? undefined : room === 'garden' || room === 'games' ? 'e' : room === 'roll' ? 'w' : 's')
     if (!s) await G.say(null, 'The village of Naive. Everybody here seems to have somebody with them.')
+    if (!s) G.toast('Tap a place, a person or a door to go there.')
   }
   $('go').onclick = () => begin(kept)
   $('again').onclick = () => begin(null)

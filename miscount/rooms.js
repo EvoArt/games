@@ -89,7 +89,7 @@ const ROOMS = (() => {
         draw(e) { box(e.x - 7, e.y - 1, 14, 9, '#5a6988', '#262b44'); rect(e.x - 5, e.y + 1, 10, 2, '#181425'); lineUp([[e.x, e.y + 2], [e.x + (e.on ? 6 : -6), e.y - 9]], '#262b44', 4); lineUp([[e.x, e.y + 2], [e.x + (e.on ? 6 : -6), e.y - 9]], '#c0cbdc', 2); rect(e.x + (e.on ? 4 : -9), e.y - 13, 5, 5, e.on ? '#fee761' : '#e8434f') },
       }))
       sign(2, 8, [['Sign', 'GAMING ROOM. Your money cheerfully accepted.']])
-      sign(4, 10, [['Sign', 'This gate opens for anybody who has seen every setting of the levers.'], ['Sign', 'Hit a lever to throw it.']])
+      sign(4, 10, [['Sign', 'This gate opens for anybody who has seen every setting of the levers.'], ['Sign', 'Hit a lever to throw it. A tap will do.']])
       if (S().done.levers) bonus(r)
       else setTimeout(() => R() === r && note(r), 0)
     },
@@ -104,7 +104,7 @@ const ROOMS = (() => {
       await talk([['The Miscount', 'Two of you. Dear me, it’s getting crowded.']])
       puff(him.x, him.y, '#b55088', 18); drop(him)
       await talk([['Other you', 'Oh. Hello.'], ['You', 'Hello.'], ['Other you', 'I know everything you know, but I’ve got nothing to do except think. If you’re stuck, ask me.']])
-      toast('Sword to hit things. Ask for a hint.')
+      toast('Tap a lever to throw it. Ask for a hint.')
     },
     floor(r) {
       for (let v = 0; v < 8; v++) {
@@ -144,15 +144,15 @@ const ROOMS = (() => {
   const BX = 20, BY = 36, BW = 25, BH = 23
   const spot = (t) => ({ x: BX + ((t - 2) % 6) * BW, y: BY + Math.floor((t - 2) / 6) * BH })
   const SAME = { x: 20, y: 160, w: 40, h: 22 }, DIFF = { x: 64, y: 160, w: 56, h: 22 }
-  const on = (o, w, h) => p.x > o.x && p.x < o.x + w && p.y + 2 > o.y && p.y + 2 < o.y + h
-  const bet = () => { for (let t = 2; t <= 12; t++) if (on(spot(t), BW, BH)) return t; return on(SAME, SAME.w, SAME.h) ? 'same' : on(DIFF, DIFF.w, DIFF.h) ? 'different' : null }
+  const on = (q, o, w, h) => q.x > o.x && q.x < o.x + w && q.y > o.y && q.y < o.y + h
+  const bet = (q = { x: p.x, y: p.y + 2 }) => { for (let t = 2; t <= 12; t++) if (on(q, spot(t), BW, BH)) return t; return on(q, SAME, SAME.w, SAME.h) ? 'same' : on(q, DIFF, DIFF.w, DIFF.h) ? 'different' : null }
   const games = {
     name: 'The gaming room', exits: { e: { to: 'levers' } },
     setup(r) {
       r.board = P.board(); r.left = 20; r.jar = P.jar()
       r.stake = pillar(10, 7, 1, 9, 1)
       r.ten = add({ ...at(12, 7), solid: true, on: false, hit(e) { e.on = !e.on; sfx.hit(); toast(e.on ? 'Ten goes at a time' : 'One go at a time') }, draw(e) { box(e.x - 7, e.y - 1, 14, 9, '#5a6988', '#262b44'); lineUp([[e.x, e.y + 2], [e.x + (e.on ? 6 : -6), e.y - 9]], '#262b44', 4); lineUp([[e.x, e.y + 2], [e.x + (e.on ? 6 : -6), e.y - 9]], '#c0cbdc', 2); txt(e.on ? '×10' : '×1', e.x, e.y + 13, 8, '#fff', 'center', '#262b44') } })
-      npc(7, 6, 111, [['Croupier', 'Stand on a number and press the sword button to bet. Two dice. If they come to your number, you get back what it says for every coin.'], ['Croupier', 'Or there’s the jar. Two balls out, neither goes back. Same colour or different, even money. What could be fairer?'], ['Croupier', 'The stone sets your stake. The lever’s for people in a hurry.'], ['Croupier', 'I change the prices now and then. Keeps it fresh.']])
+      npc(7, 6, 111, [['Croupier', 'Go and stand on a number. Tap it again, or press the sword button, to bet. Two dice. If they come to your number, you get back what it says for every coin.'], ['Croupier', 'Or there’s the jar. Two balls out, neither goes back. Same colour or different, even money. What could be fairer?'], ['Croupier', 'The stone sets your stake. The lever’s for people in a hurry.'], ['Croupier', 'I change the prices now and then. Keeps it fresh.']])
       const sell = (tx, i, sheet, price, what, have, give) => add({ ...at(tx, 10), solid: true, async talk() {
         if (have()) return say('Shopkeeper', 'You’ve already got that.')
         if (S().coins < price) return say('Shopkeeper', `${what} ${word(price)} coins. You’ve got ${S().coins}.`)
@@ -164,6 +164,7 @@ const ROOMS = (() => {
       if (!S().done.chips) { S().done.chips = true; r.hello = true }
     },
     async arrive(r) { if (r.hello) await talk([['Other you', 'He’s written all the prices on the floor. I think he’s got one of them wrong.']]) },
+    square(r, x, y) { const b = bet({ x, y }); if (b === null) return null; const o = b === 'same' ? SAME : b === 'different' ? DIFF : { ...spot(b), w: BW, h: BH }; return { key: b, x: o.x + o.w / 2, y: o.y + o.h / 2 } },
     a(r) {
       const b = bet()
       if (b === null) return false
@@ -268,6 +269,23 @@ const ROOMS = (() => {
       sign(11, 9, [['Sign', 'Go in at the bottom right. Come out at the flower. Only ever walk left or up.'], ['Sign', 'The hedge would like to see every way there is, once each. Six of them.']])
       if (S().done.six) { r.found = ['LLUU', 'LULU', 'LUUL', 'ULLU', 'ULUL', 'UULL']; bigger(r) }
     },
+    // Null for anywhere outside the hedge, where walking is as usual.
+    maze(goal) {
+      const tile = (o) => [Math.floor(o.x / T), Math.floor((o.y + 3) / T)], inside = ([x, y]) => x > 0 && x < 9 && y > 3 && y < 11, mid = ([x, y]) => ({ x: x * T + 8, y: y * T + 8 })
+      const from = tile(p), to = tile(goal)
+      if (!inside(to)) return null
+      if (!inside(from)) return { goal: mid([NX[0], NY[0]]) }
+      const seen = new Map([[from.join(), null]]), list = [from]
+      for (const c of list) for (const [i, j] of [[-1, 0], [0, -1], [1, 0], [0, 1]]) { const n = [c[0] + i, c[1] + j]; if (inside(n) && !seen.has(n.join()) && !R().solid[n[1] * W + n[0]]) { seen.set(n.join(), c); list.push(n) } }
+      const far = ([x, y]) => Math.hypot(x - to[0], y - to[1]), end = list.reduce((m, c) => (far(c) < far(m) ? c : m)), steps = []
+      for (let c = end; c; c = seen.get(c.join())) steps.unshift(c)
+      if (steps.length < 2) return { list: [mid(from)] }
+      const flat = steps[1][1] === from[1]
+      let k = 1
+      while (steps[k + 1] && (flat ? steps[k + 1][1] === from[1] : steps[k + 1][0] === from[0])) k++
+      const m = mid(from)
+      return { list: [flat ? { x: p.x, y: m.y } : { x: m.x, y: p.y }, mid(steps[k])] }
+    },
     update(r) {
       if (S().done.garden && !r.route) return
       const tx = Math.floor(p.x / T), ty = Math.floor((p.y + 3) / T), i = NX.indexOf(tx), j = NY.indexOf(ty)
@@ -301,6 +319,7 @@ const ROOMS = (() => {
     G.busy = true
     const w = r.route
     await wait(350)
+    G.halt()
     Object.assign(p, at(10, 10)); p.trail = []
     r.route = null; r.node = null
     G.busy = false
@@ -511,8 +530,9 @@ const ROOMS = (() => {
           ['You', 'And we stand somewhere else.'],
         ])
       } else await talk([['The Miscount', `Back again? I’m calling the ${SAY[r.rule]}.`]])
-      toast('Sword button: put down a bomb, or pick one up')
+      toast('Tap a square to go there. Tap your own for a bomb.')
     },
+    square(r, x, y) { const c = r.on && cell(x, y); return c ? { key: c.join(), x: OX + (c[0] - 0.5) * C, y: OY + (c[1] - 0.5) * C } : null },
     a(r) {
       if (!r.on || r.over) return !!r.on
       const c = cell(p.x, p.y + 2)
