@@ -45,6 +45,8 @@
     return { ...q, f: forward([0.75, 0.25], [[0.75, 0.25], [0, 1]], q.seen.map((o) => [0, 1].map((s) => plate(q, s, o) / 10))) }
   }
 
+  const posterior = ({ f }) => f[2][1] / (f[2][0] + f[2][1])
+
   // ---------- The long pipe: each sieve lets through a half, a quarter, an eighth or a sixteenth ----------
   const FLOAT = 6   // the smallest amount that can be read is a half, this many times over
   function thin() { for (;;) { const k = Array.from({ length: 6 }, () => int(1, 4)), s = sum(k); if (s >= 11 && s <= 20 && new Set(k).size > 2) return k } }
@@ -52,10 +54,11 @@
   function pour(k, on) { const slate = []; let low = 0; for (let i = 0; i < k.length; i++) { low += k[i]; if (low > FLOAT) return { slate, lost: i, left: low }; if (on[i]) { slate.push(low); low = 0 } else slate.push(null) } return { slate, lost: -1, left: low } }
 
   // ---------- Burrows: three of them over four nights. Costs are halvings, so less is likelier. ----------
+  // The ways out of a burrow come to less than 1, because it might sleep elsewhere. The rest of the chance is that.
   const stepper = ({ flat, slant }) => (i, j) => (i === j ? flat : Math.abs(i - j) === 1 ? slant : Infinity)
   function burrows() {
     for (;;) {
-      const flat = int(0, 1), slant = int(2, 3), step = stepper({ flat, slant }), cost = Array.from({ length: 4 }, () => [0, 1, 2].map(() => int(0, 6)))
+      const flat = int(1, 2), slant = int(3, 4), step = stepper({ flat, slant }), cost = Array.from({ length: 4 }, () => [0, 1, 2].map(() => int(0, 6)))
       const v = cheapest(cost, step)
       let clear = true
       for (let t = 1; t < 4; t++) for (let j = 0; j < 3; j++) { const w = [0, 1, 2].map((i) => v.total[t - 1][i] + step(i, j)).filter(isFinite).sort((a, b) => a - b); if (w[0] === w[1]) clear = false }
@@ -150,7 +153,7 @@
   const weigh = (b, seen) => (seen === null ? b : scale(b.map((v, i) => v * (SPLASH[i - seen] ?? SPLASH[i - seen + POOLS] ?? SPLASH[i - seen - POOLS] ?? 0))))
   const sendOff = (kernel, i) => { const k = Object.keys(kernel); return ring(i + +k[draw(Object.values(kernel))]) }
 
-  const P = { NIGHTS, int, pick, shuffle, sum, scale, best, draw, push, forward, backward, cheapest, floatBack, pump, MIXES, mix, TESTS, plate, sieve, FLOAT, thin, pour, stepper, burrows, DENS, lamps, lowest, duck, sett, counts, mill, beta, colony, SHAPES, GROW, tree, climb, prune, whole, has, WAITS, waiting, wait1, POOLS, SPLASH, DRIFT, ring, predict, weigh, sendOff }
+  const P = { NIGHTS, int, pick, shuffle, sum, scale, best, draw, push, forward, backward, cheapest, floatBack, pump, MIXES, mix, TESTS, plate, sieve, posterior, FLOAT, thin, pour, stepper, burrows, DENS, lamps, lowest, duck, sett, counts, mill, beta, colony, SHAPES, GROW, tree, climb, prune, whole, has, WAITS, waiting, wait1, POOLS, SPLASH, DRIFT, ring, predict, weigh, sendOff }
   if (typeof module !== 'undefined') module.exports = P
   else root.P = P
 })(this)

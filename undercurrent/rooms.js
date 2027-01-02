@@ -271,7 +271,7 @@ const ROOMS = (() => {
       for (let t = 0; t < 2; t++) { const wet = r.poured > t; pipe([SX[t] + 12, 84], [SX[t + 1] - 12, 84], { w: 4, wet }); pipe([SX[t] + 12, 84], [SX[t + 1] - 12, 132], { w: 2, wet }); pipe([SX[t] + 12, 132], [SX[t + 1] - 12, 132], { w: 5, wet }) }
       for (const s of [0, 1]) { txt(STATE[s][1], 30, SY[s], 12, STATE[s][2], 'center', INK); pipe([20, SY[s] + 12], [44, SY[s] + 12], { w: s ? 2 : 4 }) }
       q.seen.forEach((o, t) => { const c = o === '+' ? RED : o === '−' ? '#3e8948' : STEEL; box(SX[t] - 15, 50, 30, 15, c, INK); txt(o === '?' ? 'no test' : o, SX[t], 57.5, o === '?' ? 8 : 15) })
-      for (let t = 0; t < r.poured; t++) for (const s of [0, 1]) slate(Math.round(q.f[t][s] * 1000), SX[t] - 13, SY[s] + 10, 26, FOAM)
+      for (let t = 0; t < r.poured; t++) for (const s of [0, 1]) slate(Math.round(q.f[t][s] * 10000), SX[t] - 14, SY[s] + 10, 28, FOAM)
     },
     hints(r) {
       if (S().done.sieve) return []
@@ -293,10 +293,10 @@ const ROOMS = (() => {
     }
     for (let i = 1; i <= 3; i++) { r.poured = i; sfx.page(); await wait(650) }
     if (R() !== r) return
-    const [w, s] = q.f[2].map((v) => Math.round(v * 1000)), all = w + s, sick = s / all
-    await talk([['Brock', `I put a thousand buckets in the top. ${w} came out of Well and ${s} out of Sick.`], ['You', `So ${all} badgers in a thousand would have given us that row of results.`], ['Brock', `And of those ${all}, ${s} are sick. That’s ${pct(sick)}.`], ['You', 'The ones that got stopped don’t matter. They’re not our badger.']])
+    const [w, s] = q.f[2].map((v) => Math.round(v * 10000)), all = w + s, sick = P.posterior(q)
+    await talk([['Brock', `I put ten thousand buckets in the top. ${w} came out of Well and ${s} out of Sick.`], ['You', `So ${all} badgers in ten thousand would have given us that row of results.`], ['Brock', `And of those ${all}, ${s} are sick. That’s ${pct(sick)}.`], ['You', 'The ones that got stopped don’t matter. They’re not our badger.']])
     S().done.sieve = true
-    await seal('sieve', `${w} + ${s} = ${all} in a thousand is the likelihood. ${s} ÷ ${all} = ${pct(sick)} is the chance it’s sick now`)
+    await seal('sieve', `${w} + ${s} = ${all} in ten thousand is the likelihood. ${s} ÷ ${all} = ${pct(sick)} is the chance it’s sick now`)
     sfx.door()
   }
 
@@ -375,7 +375,7 @@ const ROOMS = (() => {
         draw(e) { const v = r.total(t, s), on = r.rope?.[t] === s; box(x - 12, y - 12, 24, 23, on ? '#a22633' : '#733e39', r.bad === e ? RED : on ? GOLD : INK); txt(v ?? '·', x, y + 3.5, 13, v === null ? '#c28569' : '#fff', 'center', INK); txt('+' + b.cost[t][s], x, y - 7, 8, '#ead4aa') },
       })))
       if (!done) VY.forEach((y, s) => add({ x: 214, y, w: 10, h: 12, solid: true, hit() { haul(r, s) }, draw(e) { rect(e.x - 3, e.y - 10, 2, 18, '#733e39'); rect(e.x - 1, e.y - 10, 8, 7, GOLD); rect(e.x - 1, e.y - 4, 8, 1, '#d9902f') } }))
-      post(56, 176, [['Sign', 'A badger slept in one of three burrows each night, for four nights. Nobody saw it. They saw paw prints.'], ['Sign', 'The little number on a burrow is how many halvings those prints cost if the badger was in there. Less is likelier.'], ['Sign', `Staying put costs ${word(b.flat) === 'no' ? 'nothing' : word(b.flat)}. Moving to the next burrow costs ${word(b.slant)}. It never skips one.`], ['Sign', 'Hit a burrow to choose where the badger came from. The big number is the total so far. Make every one as small as you can.'], ['Sign', 'Then hit the flag where the best route ends.']])
+      post(56, 176, [['Sign', 'A badger slept in one of three burrows each night, for four nights. Nobody saw it. They saw paw prints.'], ['Sign', 'Some nights it goes off and sleeps somewhere else. Not these four.'], ['Sign', 'The little number on a burrow is how many halvings those prints cost if the badger was in there. Less is likelier.'], ['Sign', `Staying put costs ${word(b.flat) === 'no' ? 'nothing' : word(b.flat)}. Moving to the next burrow costs ${word(b.slant)}. It never skips one.`], ['Sign', 'Hit a burrow to choose where the badger came from. The big number is the total so far. Make every one as small as you can.'], ['Sign', 'Then hit the flag where the best route ends.']])
       post(184, 176, [['Sign', 'In the left rooms you added up every way in. Here you keep one way in and throw the rest out.']])
     },
     floor(r) {

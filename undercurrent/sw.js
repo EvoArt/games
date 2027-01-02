@@ -1,5 +1,5 @@
 // Made by stamp.cjs. Keeps a copy of the game on the phone.
-const GAME = 'undercurrent-', CACHE = GAME + '17eb919ba8'
+const GAME = 'undercurrent-', CACHE = GAME + '319ab37110'
 const FILES = ["./","app.webmanifest","badger.png","dungeon.png","engine.js","icon-192.png","icon-512.png","index.html","jersey.woff2","main.js","mother.png","puzzles.js","rooms.js","style.css","title.png","town.png"]
 addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())))
 // Only this game's old copies: other pages on the same site keep theirs.

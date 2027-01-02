@@ -29,6 +29,8 @@ test('long pipe: no pumps loses the water, all of them never do, and the slate a
   const k = P.thin(), all = P.pour(k, Array(6).fill(true)), none = P.pour(k, Array(6).fill(false))
   assert.equal(all.lost, -1); assert.equal(P.sum(all.slate), P.sum(k)); assert.ok(none.lost >= 0); assert.ok(P.sum(k) > 9 && P.sum(k) < 21)
 }))
+test('sieve: the buckets on show give the same percentage as the exact sum', () => many(300, () => { const s = P.sieve(), b = s.f[2].map((v) => Math.round(v * 10000)); assert.equal(Math.round(100 * b[1] / (b[0] + b[1])), Math.round(100 * P.posterior(s))) }))
+test('burrows: the chances out of each burrow come to at most 1', () => many(300, () => { const b = P.burrows(), step = P.stepper(b); for (const i of [0, 1, 2]) assert.ok(P.sum([0, 1, 2].map((j) => 2 ** -step(i, j))) <= 1) }))
 test('burrows: no ties, and being greedy costs more', () => many(300, () => {
   const b = P.burrows(), step = P.stepper(b), price = (x) => P.sum(x.map((s, t) => b.cost[t][s] + (t ? step(x[t - 1], s) : 0))), all = routes(3, 4).map(price)
   assert.equal(price(b.path), Math.min(...all)); assert.equal(all.filter((c) => c === price(b.path)).length, 1); assert.ok(price(b.greedy) > price(b.path)); assert.ok(Math.max(...b.total[3]) < 60)
