@@ -25,7 +25,7 @@ The first 4 ports cover the maths that everything else needs. The other 12 follo
 | 15 Credit and Debt | control variates, positive and negative parts | 9.10, 9.13 | 9, 40, 81 |
 | 16 What If | reweighting, dimension | 9.14 | 91, 95 |
 
-Primer entries are the numbered ones in `static learning materials/Maths for importance sampling`. The puzzles have their own stories, numbers and wording, but several teach the same results as his examples, set up in much the same way: narrow nets (his 9.1), half the casts at the rocks (9.4), the refit (section 9.4) and stretching a sample (section 9.14). The log book names the exercises in Owen's chapter to try next.
+Primer entries are the numbered ones in `static learning materials/Maths for importance sampling`. The puzzles have their own stories, numbers and wording, but several teach the same results as his examples, set up in much the same way: narrow nets (his 9.1), half the casts at the rocks (9.4), the refit (section 9.4), stretching a sample (section 9.14) and sliding the net out to a rare event (Exercise 9.11). The log book names the exercises in Owen's chapter to try next.
 
 ## Files
 
