@@ -1,6 +1,6 @@
 // node stamp.cjs: writes each game's sw.js, so it plays offline and phones fetch a new version when a file changes.
 const fs = require('fs'), path = require('path'), { createHash } = require('crypto')
-for (const game of ['house-always-wins', 'miscount', 'undercurrent', 'silent-killers', 'mathmon', 'hide-and-seek', 'marbooles']) {
+for (const game of ['house-always-wins', 'miscount', 'undercurrent', 'weigh-anchor', 'silent-killers', 'mathmon', 'hide-and-seek', 'marbooles']) {
   const dir = path.join(__dirname, game)
   const files = fs.readdirSync(dir).filter((f) => /\.(html|css|js|png|woff2|webmanifest|wasm|pck)$/.test(f) && !/^sw\.js$|\.test\.js$/.test(f)).sort()
   const hash = createHash('sha256')

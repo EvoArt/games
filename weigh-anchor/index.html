@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weigh Anchor</title>
+<meta name="description" content="Fish where you like, then weigh the catch to make up for it. A seafaring game about importance sampling.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12304a">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="title">
+  <div>
+    <h1>Weigh Anchor</h1>
+    <p>Fish where you like. Then make up for it.</p>
+    <button id="go" class="big" type="button">Cast off</button>
+    <button id="again" class="plain" type="button" hidden>New game</button>
+  </div>
+</main>
+<main id="chart" hidden>
+  <div id="sea"></div>
+  <section id="card" aria-live="polite"></section>
+</main>
+<main id="port" hidden>
+  <header><button id="back" class="plain" type="button">Chart</button><h2 id="port-name"></h2><span id="pips" role="img"></span></header>
+  <p id="tell"></p>
+  <div id="scene"></div>
+  <div id="controls"></div>
+  <div id="foot">
+  <div id="talk"><i id="cat" data-mood="calm" role="img" aria-label="Ballast the cat"></i><p id="words" aria-live="polite"></p></div>
+  <footer><button id="ask" type="button">Radio Gran</button><button id="do" class="big" type="button"></button></footer>
+  </div>
+</main>
+<nav id="menu"><button id="notes" type="button">Log book</button><button id="music" type="button">Music on</button><button id="sound" type="button">Sound on</button></nav>
+<dialog id="page"><h2 id="page-title"></h2><p id="page-stars"></p><div id="page-body"></div><form method="dialog"><button class="big">Put it in the log book</button></form></dialog>
+<dialog id="book"><h2>Log book</h2><div id="book-pages"></div><form method="dialog"><button class="big">Close</button></form></dialog>
+<dialog id="end"><h2>The Tail</h2><img src="tail.png" alt="An enormous old fish, smiling"><div id="end-text"></div><form method="dialog"><button class="big">Sail home</button></form></dialog>
+<script src="sums.js"></script>
+<script src="ui.js"></script>
+<script src="ports.js"></script>
+<script src="main.js"></script>
+<script>navigator.serviceWorker?.register('sw.js')</script>
+</body>
+</html>
