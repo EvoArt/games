@@ -1,5 +1,5 @@
 // Made by stamp.cjs. Keeps a copy of the game on the phone.
-const GAME = 'weigh-anchor-', CACHE = GAME + '25ac055b4a'
+const GAME = 'weigh-anchor-', CACHE = GAME + '28d1008f54'
 const FILES = ["./","app.webmanifest","atkinson-bold.woff2","atkinson.woff2","boat.png","caprasimo.woff2","cat.png","icon-192.png","icon-512.png","index.html","main.js","ports.js","style.css","sums.js","tail.png","title.png","ui.js"]
 addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())))
 // Only this game's old copies: other pages on the same site keep theirs.

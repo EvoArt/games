@@ -6,7 +6,7 @@ https://evoart.github.io/games/
 - **The House Always Wins**: a comic about conditional probability, from Bayes' rule to gambler's ruin.
 - **The Miscount**: an overhead adventure about counting, with levers, lamps, a hedge maze and a boss.
 - **The Undercurrent**: the sequel, about hidden Markov models. Likelihoods, Viterbi, backward sampling and Gibbs, done with water and pipes.
-- **Weigh Anchor**: importance sampling in sixteen ports, from the algebra up to mixtures, tilting and control variates. It follows chapter 9 of Art Owen's [Monte Carlo book](https://artowen.su.domains/mc/), with puzzles of its own.
+- **Weigh Anchor**: importance sampling in sixteen ports, from the algebra up to mixtures, tilting and control variates. It follows chapter 9 of Art Owen's [Monte Carlo book](https://artowen.su.domains/mc/), and several puzzles teach the same results as his examples.
 - **Silent Killers**: isometric ninja stealth, made in Godot. This folder holds only the exported game.
 - **Hide and Seek**: sneak round the house in real time while your parents look for you. Made in Godot, and only the exported game is here.
 - **MathMon**: train and evolve monsters by answering Year 5 maths, with long division done step by step. Also made in Godot, and also only the exported game.
