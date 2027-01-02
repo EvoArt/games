@@ -1,10 +1,11 @@
 # Games
 
-Two short probability adventures, two stealth games, a maths game for Year 5 and a logic puzzle. Play them at
+Three short probability adventures, two stealth games, a maths game for Year 5 and a logic puzzle. Play them at
 https://evoart.github.io/games/
 
 - **The House Always Wins**: a comic about conditional probability, from Bayes' rule to gambler's ruin.
 - **The Miscount**: an overhead adventure about counting, with levers, lamps, a hedge maze and a boss.
+- **The Undercurrent**: the sequel, about hidden Markov models. Likelihoods, Viterbi, backward sampling and Gibbs, done with water and pipes.
 - **Silent Killers**: isometric ninja stealth, made in Godot. This folder holds only the exported game.
 - **Hide and Seek**: sneak round the house in real time while your parents look for you. Made in Godot, and only the exported game is here.
 - **MathMon**: train and evolve monsters by answering Year 5 maths, with long division done step by step. Also made in Godot, and also only the exported game.
@@ -18,7 +19,8 @@ There is nothing to build, except that Silent Killers, Hide and Seek and MathMon
 
 ## Credits
 
-Sprites in The Miscount are Tiny Dungeon and Tiny Town by [Kenney](https://kenney.nl), CC0.
-So are the ground, houses and people in MathMon.
+Sprites in The Miscount and The Undercurrent are Tiny Dungeon and Tiny Town by [Kenney](https://kenney.nl), CC0.
+The badgers and title picture in The Undercurrent were made with an image generator.
+The ground, houses and people in MathMon are by Kenney too, and also CC0.
 Silent Killers, Hide and Seek and MathMon are made with [Godot](https://godotengine.org/license), under the MIT licence.
 Fonts are Alfa Slab One, Nunito, Jersey 10 and Gelasio, all under the SIL Open Font License 1.1.

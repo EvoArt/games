@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Undercurrent</title>
+<meta name="description" content="Something is moving under the village, and all you can see is bubbles. An adventure about hidden Markov models.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b2239">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="shell">
+  <div id="view">
+    <canvas id="screen" role="img" aria-label="The game"></canvas>
+    <div id="talk" aria-live="polite" hidden><b id="who"></b><p id="words"></p></div>
+    <div id="title">
+      <h1>The Under&shy;current</h1>
+      <p>The Miscount, chapter 2</p>
+      <button id="go" type="button">Start</button>
+      <button id="again" type="button" hidden>New game</button>
+    </div>
+  </div>
+  <p id="toast" role="status" hidden></p>
+  <div id="pad" aria-hidden="true"><i></i><div id="stick"></div></div>
+  <div id="ab"><button id="b" type="button">Ask</button><button id="a" type="button">Mallet</button></div>
+  <div id="menu"><button id="notes" type="button">Notebook</button><button id="music" type="button">Music on</button><button id="sound" type="button">Sound on</button></div>
+  <p id="keys">Click where you want to go, or use the arrow keys. Space for the mallet and to talk, X to ask Brock</p>
+</div>
+<dialog id="page"><h2 id="page-title"></h2><ol id="page-steps"></ol><p id="page-sum"></p><pre id="page-code"></pre><form method="dialog"><button>Put it in the notebook</button></form></dialog>
+<dialog id="book"><h2>Notebook</h2><div id="book-pages"></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="end"><h2>One step behind</h2><p id="end-text"></p><form method="dialog"><button>Walk about the village</button></form></dialog>
+<script src="puzzles.js"></script>
+<script src="engine.js"></script>
+<script src="rooms.js"></script>
+<script src="main.js"></script>
+<script>navigator.serviceWorker?.register('sw.js')</script>
+</body>
+</html>
